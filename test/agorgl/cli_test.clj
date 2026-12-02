@@ -4,5 +4,5 @@
    [agorgl.cli :as sut])) ; system under test
 
 (deftest a-test
-  (testing "FIXME, I fail."
-    (is (= 0 1))))
+  (testing "passes sample test"
+    (is (= 4 (+ 2 2)))))

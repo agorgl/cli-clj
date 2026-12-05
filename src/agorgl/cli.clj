@@ -145,3 +145,23 @@
           (recur args cur-spec (assoc-in result [:arguments (keyword (:name arg-spec))] arg))
           (assoc-in result [:arguments (keyword (:name arg-spec))] (into [arg] args)))
         (assoc result :error [:unexpected-argument arg])))))
+
+(defn- error-str [[type param]]
+  (case type
+    :missing-command "missing command"
+    :missing-argument (format "missing argument '%s'" param)
+    :missing-option-argument (format "missing argument for option '%s'" param)
+    :unexpected-option (format "unexpected option '%s'" param)
+    :unrecognized-command (format "unrecognized command '%s'" param)
+    :unexpected-argument (format "unexpected argument '%s'" param)))
+
+(defn parse!
+  "Convenience wrapper around `parse` that handles errors by printing them to stderr and exiting immediately."
+  [spec args]
+  (let [{:keys [command error] :as result} (parse spec args)]
+    (when error
+      (binding [*out* *err*]
+        (println (format "error: %s" (error-str error)))
+        (println (format "see '%s --help' for more information" (str/join " " (into [(:name spec)] command)))))
+      (System/exit 1))
+    result))

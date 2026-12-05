@@ -2,6 +2,84 @@
   (:require
    [clojure.string :as str]))
 
+(defn option-row
+  "Returns a documentation row for an option specification."
+  [{:keys [name alias argument description default]}]
+  [(when alias
+     (format "%s," alias))
+   (if argument
+     (format "%s <%s>" name argument)
+     name)
+   (if default
+     (format "%s (default: %s)" description default)
+     description)])
+
+(defn command-row
+  "Returns a documentation row for a subcommand specification."
+  [{:keys [name description]}]
+  [name description])
+
+(defn align-table
+  "Aligns a table of strings, optionally applying extra padding between columns."
+  [rows & {:keys [padding] :or {padding 2}}]
+  (let [column-widths (->> rows
+                           (apply mapv vector)
+                           (mapv (fn [col]
+                                   (+ padding (apply max (map count col))))))
+        fmt-str (apply str (map #(str "%-" % "s") column-widths))]
+    (mapv #(str/trimr (apply format fmt-str (update-vals % str))) rows)))
+
+(defn indent-lines
+  "Indents lines by a specified number of spaces."
+  [n lines]
+  (let [padding (apply str (repeat n " "))]
+    (mapv #(str padding %) lines)))
+
+(defn- subcommand-spec [spec command]
+  (loop [cur-spec spec
+         [sub-cmd & sub-cmds] command]
+    (if (nil? sub-cmd)
+      cur-spec
+      (let [sub-spec (first (filter #(= (:name %) sub-cmd) (:subcommands cur-spec)))]
+        (recur (update sub-spec :options #(into (:options cur-spec) %))
+               sub-cmds)))))
+
+(defn usage [spec command]
+  (let [sub-spec (subcommand-spec spec command)
+        parts [(str/join " " (into [(:name spec)] command))
+               (when (:subcommands sub-spec)
+                 "[command]")
+               (when (:options sub-spec)
+                 "[options]")
+               (when (:arguments sub-spec)
+                 (->> (:arguments sub-spec)
+                      (mapv #(format (if (:optional %) "[%s]" "<%s>") (:name %)))
+                      (str/join " ")))]]
+    (str/join " " (remove nil? parts))))
+
+(defn help [spec command]
+  (let [sub-spec (subcommand-spec spec command)
+        prelude [(some sub-spec [:about :description])]
+        usage ["Usage:"
+               (str "  " (usage spec command))]
+        commands (when (:subcommands sub-spec)
+                   (into ["Commands:"]
+                         (->> (:subcommands sub-spec)
+                              (mapv command-row)
+                              (align-table)
+                              (indent-lines 2))))
+        options (when (:options sub-spec)
+                  (into ["Options:"]
+                        (->> (:options sub-spec)
+                             (mapv option-row)
+                             (align-table)
+                             (indent-lines 2))))]
+    (->> [prelude usage commands options]
+         (remove nil?)
+         (interpose [""])
+         (flatten)
+         (vec))))
+
 (defn- option?
   "Checks if passed argument is an option."
   [arg]

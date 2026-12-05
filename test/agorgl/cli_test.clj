@@ -50,6 +50,89 @@
                                  :description "Remove a sandbox volume"
                                  :arguments [{:name "volume"}]}]}]})
 
+(deftest align-table-test
+  (testing "aligns multi column table"
+    (is (= ["-c,  --config <file>  Path to config file (default: ~/.config/sandbox/config)"
+            "-v,  --verbose        Enable verbose logging"]
+           (cli/align-table (mapv cli/option-row (:options cli-spec)))))
+    (is (= ["create   Create a new sandbox instance"
+            "list     List sandbox instances"
+            "run      Run a command inside a sandbox"
+            "enter    Enter a sandbox"
+            "destroy  Destroy a sandbox instance"
+            "volume   Manage sandbox volumes"]
+           (cli/align-table (mapv cli/command-row (:subcommands cli-spec)))))))
+
+(deftest indent-lines-test
+  (testing "indents lines"
+    (is (= ["  -c,  --config <file>  Path to config file (default: ~/.config/sandbox/config)"
+            "  -v,  --verbose        Enable verbose logging"]
+           (cli/indent-lines 2 (cli/align-table (mapv cli/option-row (:options cli-spec))))))))
+
+(deftest usage-test
+  (testing "generates usage line"
+    (is (= "sandbox [command] [options]"
+           (cli/usage cli-spec nil)))
+    (is (= "sandbox create [options] <sandbox>"
+           (cli/usage cli-spec ["create"])))
+    (is (= "sandbox volume [command] [options]"
+           (cli/usage cli-spec ["volume"])))
+    (is (= "sandbox volume create [options] <volume> [path]"
+           (cli/usage cli-spec ["volume" "create"])))))
+
+(deftest help-test
+  (testing "generates help lines"
+    (is (= ["Manage sandboxes and volumes"
+            ""
+            "Usage:"
+            "  sandbox [command] [options]"
+            ""
+            "Commands:"
+            "  create   Create a new sandbox instance"
+            "  list     List sandbox instances"
+            "  run      Run a command inside a sandbox"
+            "  enter    Enter a sandbox"
+            "  destroy  Destroy a sandbox instance"
+            "  volume   Manage sandbox volumes"
+            ""
+            "Options:"
+            "  -c,  --config <file>  Path to config file (default: ~/.config/sandbox/config)"
+            "  -v,  --verbose        Enable verbose logging"]
+           (cli/help cli-spec nil)))
+    (is (= ["Create a new sandbox instance"
+            ""
+            "Usage:"
+            "  sandbox create [options] <sandbox>"
+            ""
+            "Options:"
+            "  -c,  --config <file>    Path to config file (default: ~/.config/sandbox/config)"
+            "  -v,  --verbose          Enable verbose logging"
+            "  -v,  --volume <volume>  Attach volume to sandbox"]
+           (cli/help cli-spec ["create"])))
+    (is (= ["Manage sandbox volumes"
+            ""
+            "Usage:"
+            "  sandbox volume [command] [options]"
+            ""
+            "Commands:"
+            "  create  Create a new sandbox volume"
+            "  list    List sandbox volumes"
+            "  rm      Remove a sandbox volume"
+            ""
+            "Options:"
+            "  -c,  --config <file>  Path to config file (default: ~/.config/sandbox/config)"
+            "  -v,  --verbose        Enable verbose logging"]
+           (cli/help cli-spec ["volume"])))
+    (is (= ["Create a new sandbox volume"
+            ""
+            "Usage:"
+            "  sandbox volume create [options] <volume> [path]"
+            ""
+            "Options:"
+            "  -c,  --config <file>  Path to config file (default: ~/.config/sandbox/config)"
+            "  -v,  --verbose        Enable verbose logging"]
+           (cli/help cli-spec ["volume" "create"])))))
+
 (deftest parse-test
   (testing "resolves top level command"
     (is (= {:command ["list"]

@@ -41,7 +41,7 @@
     (if (nil? sub-cmd)
       cur-spec
       (let [sub-spec (first (filter #(= (:name %) sub-cmd) (:subcommands cur-spec)))]
-        (recur (update sub-spec :options #(into (:options cur-spec) %))
+        (recur (update sub-spec :options #(into (or % []) (:options cur-spec)))
                sub-cmds)))))
 
 (defn usage [spec command]
@@ -134,7 +134,7 @@
       (seq (:subcommands cur-spec))
       (if-let [sub-spec (find-by (:subcommands cur-spec) [:name] arg)]
         (recur args
-               (update sub-spec :options #(into (:options cur-spec) %))
+               (update sub-spec :options #(into (or % []) (:options cur-spec)))
                (update result :command conj arg))
         (assoc result :error [:unrecognized-command arg]))
 

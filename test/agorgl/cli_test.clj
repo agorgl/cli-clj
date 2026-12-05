@@ -105,9 +105,9 @@
             "  sandbox create [options] <sandbox>"
             ""
             "Options:"
+            "  -v,  --volume <volume>  Attach volume to sandbox"
             "  -c,  --config <file>    Path to config file (default: ~/.config/sandbox/config)"
-            "  -v,  --verbose          Enable verbose logging"
-            "  -v,  --volume <volume>  Attach volume to sandbox"]
+            "  -v,  --verbose          Enable verbose logging"]
            (cli/help cli-spec ["create"])))
     (is (= ["Manage sandbox volumes"
             ""

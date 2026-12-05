@@ -18,7 +18,6 @@
    :subcommands [{:name "create"
                   :description "Create a new sandbox instance"
                   :options [{:name "--volume"
-                             :alias "-v"
                              :description "Attach volume to sandbox"
                              :argument "volume"}]
                   :arguments [{:name "sandbox"}]}
@@ -105,7 +104,7 @@
             "  sandbox create [options] <sandbox>"
             ""
             "Options:"
-            "  -v,  --volume <volume>  Attach volume to sandbox"
+            "       --volume <volume>  Attach volume to sandbox"
             "  -c,  --config <file>    Path to config file (default: ~/.config/sandbox/config)"
             "  -v,  --verbose          Enable verbose logging"]
            (cli/help cli-spec ["create"])))
